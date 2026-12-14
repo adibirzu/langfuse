@@ -26,7 +26,7 @@ Updated: 2026-12-14 from `main` at `f257bef7c17b489ebd79a230e906abcc2d5ef5d7`. F
   - none
 
 ## Resume
-Setup and test rules are in `CONTRIBUTING.md` (development setup around lines 285-298, "Running Unit Tests" around lines 409-417). Read them first: a fresh clone has no `.env` and needs the local services running (`cp .env.dev.example .env`, then `pnpm run dx` on the first run only; it resets the database and Docker containers).
+Setup and test rules are in `CONTRIBUTING.md` (development setup around lines 285-298, "Running Unit Tests" around lines 409-417). Read them first. Warning: `pnpm run dx` runs `docker compose -f docker-compose.dev.yml down -v`, which deletes this project's Docker volumes, including the local MinIO object storage (`langfuse_minio_data`, shared by default with any other checkout). Back that data up first, or set `MINIO_VOLUME_NAME` in `.env` before running `dx`. A fresh clone has no `.env` and needs the local services running (`cp .env.dev.example .env`, then `pnpm run dx` on the first run only; it resets the database and Docker containers).
 
 ```sh
 git clone https://github.com/adibirzu/langfuse.git && cd langfuse
@@ -35,7 +35,7 @@ pnpm run lint
 pnpm run typecheck
 pnpm run build
 ```
-- Tests: `pnpm run test` is listed by the repo, but per `CONTRIBUTING.md` tests run against a live instance and write and delete real data in the development database by default. Create a `.env.test` for isolation as described there before running them.
+- Tests: do not run the test suite on a machine that holds development data. `CONTRIBUTING.md` says tests run against a live instance and write and delete real data in the development database. A `.env.test` is not complete isolation: the worker loads `../.env`, not `.env.test` (`worker/vitest.config.ts`), its audit relay test deletes every staged audit row (`worker/src/__tests__/auditLogRelay.test.ts`), and the example setup shares ClickHouse with development. A safe isolation procedure is unknown; the owner must define one before anyone runs the full suite.
 - Run the app with `pnpm run dev` after the first-run setup above.
 - CI workflows: _deploy_ecs_service.yml, api-spec-preview.yml, bedrock-model-api-formats.lock.yml, build-sandbox-microvm-image.yml, ci-runtime-analyst.lock.yml, cla-assistant.yml, cla-gate.yml, claude-code-security-review.yml, claude-review-maintainer-prs.yml, clickbom.yml, codeql.yml, codespell.yml, dependabot-security-maintainer.lock.yml, deploy.yml, label-cursor-prs.yml, langfuse-skills-sync.yml, licencecheck.yml, model-price-audit.yml, nodejs-rpm.yml, openapi-export-check.yml, pipeline.yml, preview-autolabel.yml, preview-build.yml, preview-deactivate.yml, preview-health-check.yml, preview-stale-cleanup.yml, promote-main-to-production.yml, rebase-security-pr.yml, release-reminder.yml, release.yml, sdk-api-spec.yml, semgrep.yml, snyk-web.yml, snyk-worker.yml, stale_issues.yml, storybook-preview.yml, validate-pr-title.yml, warm-caches.yml, zizmor.yml.
 
